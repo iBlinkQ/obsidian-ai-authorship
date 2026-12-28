@@ -1,0 +1,11 @@
+# Dependencies & build outputs
+node_modules/
+main.js
+*.js.map
+.DS_Store
+
+# Local working files, not part of the project
+cairn/
+.cairn/
+AGENTS.md
+CLAUDE.md

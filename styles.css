@@ -1,0 +1,400 @@
+/* ==========================================================================
+   AI Authorship — Default styles & theme soft-coupling tokens
+   ==========================================================================
+
+   Themes (e.g. Cairn Theme) and CSS snippets may override any of these
+   variables without touching plugin internals:
+
+     --ai-block-bar-width      Left authorship spine thickness (default: 2px)
+     --ai-block-bar-offset     Left gutter offset for the spine (default: -10px)
+     --ai-block-bar-color      Uniform or per-[data-ai-source] accent color
+     --ai-block-bg             Subtle background wash behind AI blocks
+     --ai-block-badge-bg       Badge fill color
+     --ai-block-badge-border   Badge hairline border color
+     --ai-block-badge-color    Badge label ink color
+     --ai-block-badge-font     Badge font family
+     --ai-block-badge-size     Badge font size
+     --ai-block-palette-0..5   6-slot automatic source/author color palette
+   ========================================================================== */
+
+.theme-light {
+  --ai-block-palette-0: #4a7396;
+  --ai-block-palette-1: #5c7d56;
+  --ai-block-palette-2: #a67432;
+  --ai-block-palette-3: #3d7d7a;
+  --ai-block-palette-4: #825b7d;
+  --ai-block-palette-5: #a85a44;
+}
+
+.theme-dark {
+  --ai-block-palette-0: #6ea0c8;
+  --ai-block-palette-1: #88b07e;
+  --ai-block-palette-2: #d19a52;
+  --ai-block-palette-3: #63b0ac;
+  --ai-block-palette-4: #b388ad;
+  --ai-block-palette-5: #d48066;
+}
+
+/* Automatic 6-slot palette mapping.
+   When a theme or user rule sets --ai-block-bar-color explicitly, it takes
+   precedence automatically via the fallback chain on --_ai-block-color. */
+[data-ai-palette="0"] {
+  --_ai-block-palette-color: var(--ai-block-palette-0);
+}
+[data-ai-palette="1"] {
+  --_ai-block-palette-color: var(--ai-block-palette-1);
+}
+[data-ai-palette="2"] {
+  --_ai-block-palette-color: var(--ai-block-palette-2);
+}
+[data-ai-palette="3"] {
+  --_ai-block-palette-color: var(--ai-block-palette-3);
+}
+[data-ai-palette="4"] {
+  --_ai-block-palette-color: var(--ai-block-palette-4);
+}
+[data-ai-palette="5"] {
+  --_ai-block-palette-color: var(--ai-block-palette-5);
+}
+
+.ai-block-line,
+.ai-block-reading,
+.ai-block-header {
+  --_ai-block-color: var(
+    --ai-block-bar-color,
+    var(--_ai-block-palette-color, var(--interactive-accent))
+  );
+  --_ai-block-offset: var(--ai-block-bar-offset, -10px);
+  --_ai-block-width: var(--ai-block-bar-width, 2px);
+  --_ai-block-wash: var(
+    --ai-block-bg,
+    color-mix(in srgb, var(--_ai-block-color) 4.5%, transparent)
+  );
+}
+
+/* ==========================================================================
+   Shared header strip & source/author badge
+   ========================================================================== */
+
+.ai-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  user-select: none;
+  pointer-events: none;
+}
+
+.ai-block-claim-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  margin: 0;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: auto;
+  box-shadow: none;
+  transition:
+    opacity 120ms ease,
+    color 120ms ease,
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.ai-block-claim-btn .svg-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.ai-block-header-line:hover .ai-block-claim-btn,
+.ai-block-header-cm:hover .ai-block-claim-btn,
+.ai-block-claim-btn:focus-visible {
+  opacity: 0.85;
+}
+
+.ai-block-claim-btn:hover {
+  opacity: 1;
+  color: var(--text-normal);
+  border-color: color-mix(in srgb, var(--_ai-block-color) 45%, transparent);
+  background-color: color-mix(
+    in srgb,
+    var(--_ai-block-color) 14%,
+    var(--background-primary)
+  );
+}
+
+.ai-block-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background-color: var(
+    --ai-block-badge-bg,
+    color-mix(in srgb, var(--_ai-block-color) 11%, var(--background-primary))
+  );
+  border: 1px solid
+    var(
+      --ai-block-badge-border,
+      color-mix(in srgb, var(--_ai-block-color) 28%, transparent)
+    );
+  color: var(--ai-block-badge-color, var(--text-muted));
+  font-family: var(--ai-block-badge-font, var(--font-interface));
+  font-size: var(--ai-block-badge-size, 11px);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: auto;
+  transition:
+    border-color 120ms ease,
+    color 120ms ease,
+    background-color 120ms ease;
+}
+
+.ai-block-header-cm .ai-block-badge {
+  cursor: pointer;
+}
+
+.ai-block-header-cm .ai-block-badge:hover {
+  border-color: color-mix(in srgb, var(--_ai-block-color) 55%, transparent);
+  color: var(--text-normal);
+  background-color: color-mix(
+    in srgb,
+    var(--_ai-block-color) 16%,
+    var(--background-primary)
+  );
+}
+
+.ai-block-badge-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--_ai-block-color);
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Live Preview (CodeMirror 6)
+   ========================================================================== */
+
+.markdown-source-view.mod-cm6 .cm-line.ai-block-line {
+  position: relative;
+}
+
+/* Left 2px authorship spine — drawn in the margin gutter via ::before so
+   Obsidian's inline list indentation (HyperMD-list-line) is never disturbed. */
+.markdown-source-view.mod-cm6 .cm-line.ai-block-line::before {
+  content: "";
+  position: absolute;
+  left: var(--_ai-block-offset);
+  top: 0;
+  bottom: 0;
+  width: var(--_ai-block-width);
+  background-color: var(--_ai-block-color);
+  pointer-events: none;
+}
+
+.markdown-source-view.mod-cm6
+  .cm-line.ai-block-line[data-ai-mode="assist"]::before {
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--_ai-block-color) 0 4px,
+    transparent 4px 7px
+  );
+}
+
+.markdown-source-view.mod-cm6 .cm-line.ai-block-header-line::before,
+.markdown-source-view.mod-cm6 .cm-line.ai-block-marker-open::before {
+  top: 0;
+  border-top-left-radius: 2px;
+  border-top-right-radius: 2px;
+}
+
+.markdown-source-view.mod-cm6 .cm-line.ai-block-pos-end::before,
+.markdown-source-view.mod-cm6 .cm-line.ai-block-pos-single::before,
+.markdown-source-view.mod-cm6 .cm-line.ai-block-marker-close::before {
+  bottom: 0;
+  border-bottom-left-radius: 2px;
+  border-bottom-right-radius: 2px;
+}
+
+/* Whisper-light background wash extended symmetrically to the spine without
+   creating a stacking context or altering text padding. */
+.markdown-source-view.mod-cm6 .cm-line.ai-block-bg-enabled {
+  background-color: var(--_ai-block-wash);
+  box-shadow:
+    var(--_ai-block-offset) 0 0 0 var(--_ai-block-wash),
+    6px 0 0 0 var(--_ai-block-wash);
+}
+
+.markdown-source-view.mod-cm6 .cm-line.ai-block-header-line {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: 4px;
+  padding-bottom: 2px;
+  line-height: 1.25;
+}
+
+.markdown-source-view.mod-cm6 .cm-line.ai-block-header-line .ai-block-header-cm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.markdown-source-view.mod-cm6 .cm-line.ai-block-pos-end,
+.markdown-source-view.mod-cm6 .cm-line.ai-block-pos-single {
+  padding-bottom: 4px;
+}
+
+/* Revealed raw HTML comment marker lines when cursor enters the marker. */
+.markdown-source-view.mod-cm6 .cm-line.ai-block-marker-revealed {
+  font-family: var(--font-monospace);
+  font-size: 0.82em;
+  color: var(--text-faint);
+}
+
+/* Nested blocks step their left bar slightly inward so both scopes stay legible. */
+.markdown-source-view.mod-cm6 .cm-line.ai-block-nested {
+  --_ai-block-offset: calc(var(--ai-block-bar-offset, -10px) + 5px);
+}
+
+/* ==========================================================================
+   Reading View (MarkdownPostProcessor)
+   ========================================================================== */
+
+.markdown-preview-view .ai-block-comment-only {
+  display: none;
+}
+
+.markdown-preview-view .ai-block-reading {
+  position: relative;
+  display: flow-root;
+}
+
+.markdown-preview-view .ai-block-reading::before {
+  content: "";
+  position: absolute;
+  left: var(--_ai-block-offset);
+  top: 0;
+  bottom: 0;
+  width: var(--_ai-block-width);
+  background-color: var(--_ai-block-color);
+  pointer-events: none;
+}
+
+.markdown-preview-view .ai-block-reading[data-ai-mode="assist"]::before {
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--_ai-block-color) 0 4px,
+    transparent 4px 7px
+  );
+}
+
+.markdown-preview-view .ai-block-reading.ai-block-pos-single::before,
+.markdown-preview-view .ai-block-reading.ai-block-pos-start::before {
+  top: 0;
+  border-top-left-radius: 2px;
+  border-top-right-radius: 2px;
+}
+
+.markdown-preview-view .ai-block-reading.ai-block-pos-single::before,
+.markdown-preview-view .ai-block-reading.ai-block-pos-end::before {
+  bottom: 0;
+  border-bottom-left-radius: 2px;
+  border-bottom-right-radius: 2px;
+}
+
+.markdown-preview-view .ai-block-reading.ai-block-bg-enabled {
+  background-color: var(--_ai-block-wash);
+  box-shadow:
+    var(--_ai-block-offset) 0 0 0 var(--_ai-block-wash),
+    6px 0 0 0 var(--_ai-block-wash);
+}
+
+.markdown-preview-view .ai-block-header-reading {
+  padding-top: 4px;
+  margin-bottom: 2px;
+}
+
+/* Keep the top-right badge close to the first block element inside Reading View. */
+.markdown-preview-view
+  .ai-block-reading.ai-block-pos-single
+  > .ai-block-header-reading
+  + *,
+.markdown-preview-view
+  .ai-block-reading.ai-block-pos-start
+  > .ai-block-header-reading
+  + * {
+  margin-top: 0.2em;
+}
+
+/* Prevent margin gaps from splitting multi-section AI blocks in Reading View. */
+.markdown-preview-view .ai-block-reading.ai-block-pos-start > :last-child,
+.markdown-preview-view .ai-block-reading.ai-block-pos-middle > :last-child {
+  margin-bottom: 0;
+  padding-bottom: 0.5em;
+}
+
+.markdown-preview-view .ai-block-reading.ai-block-pos-middle > :first-child,
+.markdown-preview-view .ai-block-reading.ai-block-pos-end > :first-child {
+  margin-top: 0;
+  padding-top: 0.35em;
+}
+
+.markdown-preview-view .ai-block-reading.ai-block-pos-single > :last-child,
+.markdown-preview-view .ai-block-reading.ai-block-pos-end > :last-child {
+  margin-bottom: 0.35em;
+}
+
+.markdown-preview-view .ai-block-reading.ai-block-nested {
+  --_ai-block-offset: calc(var(--ai-block-bar-offset, -10px) + 5px);
+}
+
+/* ==========================================================================
+   Settings tab
+   ========================================================================== */
+
+.ai-authorship-rules-hint {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.ai-authorship-rule-row .setting-item-info {
+  display: none;
+}
+
+.ai-authorship-rule-row .setting-item-control {
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.ai-authorship-rule-row input[type="text"]:first-of-type {
+  flex: 1 1 auto;
+  min-width: 140px;
+}
+
+.ai-authorship-rule-row input[type="text"]:nth-of-type(2) {
+  width: 110px;
+  font-family: var(--font-monospace);
+}
+
+.ai-authorship-rule-row input.ai-authorship-input-invalid {
+  border-color: var(--text-error);
+}
+
+/* Narrow mobile screens: pull the gutter bar slightly tighter so it stays inside margins. */
+.is-mobile .ai-block-line,
+.is-mobile .ai-block-reading {
+  --_ai-block-offset: var(--ai-block-bar-offset, -7px);
+}

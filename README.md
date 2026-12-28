@@ -1,0 +1,79 @@
+# AI Authorship
+
+An Obsidian plugin that visually distinguishes AI-authored Markdown blocks from human writing using lightweight HTML comment markers (`ai-block`), keeping your notes 100% plain-text and readable in any editor.
+
+When AI assistants and automation write directly into your Obsidian vault, it quickly becomes hard to tell which paragraphs are your own thinking and which were generated. **AI Authorship** decouples authorship metadata (standard HTML comments) from visual presentation (a restrained 2px left spine + top-right source/author badge) without touching your Markdown syntax or breaking Live Preview.
+
+## Quick Start for AI Agents
+
+Drop this rule snippet into your `AGENTS.md`, `CLAUDE.md`, Cursor rules, or agent system prompt (also available via **Settings → AI Authorship → Copy agent rules snippet** or the command palette):
+
+```markdown
+## AI Authorship (ai-block)
+
+- Unmarked Markdown represents human-authored writing. Never wrap or overwrite human paragraphs.
+- Wrap every AI-written or automated Markdown block with standalone HTML comment markers:
+  `<!-- ai-block source="<Tool or Product>" [author="<Persona>"] mode="auto" date="YYYY-MM-DD" -->`
+  ...native Markdown content...
+  `<!-- /ai-block -->`
+- Required: `source` (e.g. `"Claude Code"`, `"Codex"`, `"Save to Obsidian"`, `"Orca Bot"`). Optional: `author` (persona name), `mode` (`"auto"` or `"assist"`), `date` (`"YYYY-MM-DD"`).
+- On same-day reruns, replace only the matching `ai-block` for the same `source`, `author`, and `date`.
+```
+
+Compatible skills like [Save to Obsidian](https://github.com/iBlinkQ/save-to-obsidian) also support emitting `ai-block` markers automatically.
+
+## Open Micro-Spec (`ai-block`)
+
+The comment format is intentionally minimal and vendor-neutral so any skill, script, MCP server, or plugin can emit it safely:
+
+```markdown
+<!-- ai-block source="Orca Bot" author="Jason" mode="auto" date="2026-12-26" -->
+1. Released `v0.3.2` to staging and verified regression tests.
+2. Synced missing audio assets.
+<!-- /ai-block -->
+```
+
+Pure tool or feed sources without a named persona omit `author`:
+
+```markdown
+<!-- ai-block source="AIHOT" mode="auto" date="2026-12-28" -->
+Daily summary...
+
+- **Headline**: Details...
+<!-- /ai-block -->
+```
+
+| Attribute | Required | Meaning |
+|---|---|---|
+| `source` | Yes | Product, platform, or tool name (`"Claude Code"`, `"Save to Obsidian"`, `"Orca Bot"`, `"AIHOT"`) |
+| `author` | Optional | Specific writer or bot persona (`"Jason"`, `"Tina"`) |
+| `mode` | Optional | `"auto"` (solid left bar, default) or `"assist"` (dashed left bar) |
+| `date` | Optional | Authoring or run date (`"YYYY-MM-DD"`) |
+
+Without this plugin installed, notes remain 100% clean plain-text Markdown in Obsidian and every other Markdown viewer.
+
+## Features
+
+- **Live Preview (CodeMirror 6)**: Folds the opening marker into a compact top-right source/author badge, collapses the closing marker with zero blank-line gap, and draws a 2px left authorship spine without disturbing Markdown list indentation. Click the badge or move the cursor onto either marker to reveal raw comments; switch to Source Mode to see untouched Markdown.
+- **One-click claiming**: After reviewing and editing an AI block into your own thinking, hover the Live Preview badge and click `✓`, or run `Claim current AI block as human`, to strip both markers atomically (single-step Undo).
+- **Reading View (`MarkdownPostProcessor`)**: Mirrors the Live Preview left spine and badge across single- and multi-section blocks while hiding marker-only comment sections.
+- **Code-fence & frontmatter safe**: Ignores example `<!-- ai-block -->` markers inside fenced code blocks (```` ``` ```` / `~~~`) and YAML frontmatter.
+- **Theme soft-coupling**: Ships with a restrained 6-color light/dark mineral-ink palette harmonized for Obsidian's default theme and custom themes (including [Cairn Theme](https://github.com/iBlinkQ/cairn-theme)), exposing CSS variables (`--ai-block-bar-width`, `--ai-block-bar-offset`, `--ai-block-bar-color`, `--ai-block-bg`, `--ai-block-badge-*`, `--ai-block-palette-0..5`) for optional theme overrides.
+- **Commands**:
+  - `Toggle block markers`
+  - `Claim current AI block as human`
+  - `Copy agent rules snippet`
+
+## Development
+
+```bash
+npm install
+npm test      # Run parser, palette, and claim unit tests
+npm run lint  # Run type-aware ESLint + eslint-plugin-obsidianmd
+npm run build # Type-check and build main.js
+npm run sync  # Build and copy main.js, manifest.json, styles.css to target vault
+```
+
+## License
+
+[MIT](LICENSE)
