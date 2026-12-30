@@ -2,6 +2,8 @@
 
 English · [简体中文](README.zh-CN.md)
 
+![AI Authorship — Know what you wrote, and which AI wrote the rest.](docs/cover.png)
+
 An Obsidian plugin that visually distinguishes AI-authored Markdown blocks from human writing using lightweight HTML comment markers (`ai-block`), keeping your notes 100% plain-text and readable in any editor.
 
 When AI assistants and automation write directly into your Obsidian vault, it quickly becomes hard to tell which paragraphs are your own thinking and which were generated. **AI Authorship** decouples authorship metadata (standard HTML comments) from visual presentation (a restrained 2px left spine + top-right source/author badge) without touching your Markdown syntax or breaking Live Preview.
@@ -74,8 +76,9 @@ Without this plugin installed, notes remain 100% clean plain-text Markdown in Ob
 
 ## Installation
 
-1. **GitHub Releases (manual)**: Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/iBlinkQ/obsidian-ai-authorship/releases/latest) into `<your-vault>/.obsidian/plugins/ai-authorship/`, then enable **AI Authorship** in Obsidian **Settings → Community plugins**.
-2. **BRAT**: Add `https://github.com/iBlinkQ/obsidian-ai-authorship` as a beta plugin.
+1. **Community plugins (recommended)**: Install **AI Authorship** directly from the [Obsidian Community Directory](https://community.obsidian.md/plugins/ai-authorship) (or search for `AI Authorship` in Obsidian **Settings → Community plugins → Browse**).
+2. **GitHub Releases (manual)**: Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/iBlinkQ/obsidian-ai-authorship/releases/latest) into `<your-vault>/.obsidian/plugins/ai-authorship/`, then enable **AI Authorship** in Obsidian **Settings → Community plugins**.
+3. **BRAT**: Add `https://github.com/iBlinkQ/obsidian-ai-authorship` as a beta plugin.
 
 ## Development
 

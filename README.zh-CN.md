@@ -2,6 +2,8 @@
 
 English · [简体中文](README.zh-CN.md)
 
+![AI Authorship — 清晰区分你写的内容与各 AI 写入的段落](docs/cover.png)
+
 一个轻量的 Obsidian 插件：使用标准 HTML 注释标记（`ai-block`）将 AI 自动写入的 Markdown 段落与人工撰写内容清晰区分开来，保持笔记 100% 纯文本、可在任意编辑器中干净阅读。
 
 ![演示：Live Preview 左侧标尺、悬停显示认领按钮、点击展开原始 HTML 注释、一键认领以及纯文本 Source Mode](docs/demo.gif)
@@ -72,8 +74,9 @@ Daily summary...
 
 ## 安装
 
-1. **GitHub Releases 手动安装**：前往 [最新 Release](https://github.com/iBlinkQ/obsidian-ai-authorship/releases/latest) 下载 `main.js`、`manifest.json`、`styles.css`，放入 `<你的仓库>/.obsidian/plugins/ai-authorship/`，在 Obsidian **设置 → 第三方插件** 中启用 **AI Authorship**。
-2. **BRAT**：将 `https://github.com/iBlinkQ/obsidian-ai-authorship` 添加为 beta 插件。
+1. **官方社区插件市场（推荐）**：前往 [Obsidian 社区插件目录](https://community.obsidian.md/plugins/ai-authorship) 一键安装，或在 Obsidian **设置 → 第三方插件 → 浏览** 中搜索 `AI Authorship`。
+2. **GitHub Releases 手动安装**：前往 [最新 Release](https://github.com/iBlinkQ/obsidian-ai-authorship/releases/latest) 下载 `main.js`、`manifest.json`、`styles.css`，放入 `<你的仓库>/.obsidian/plugins/ai-authorship/`，在 Obsidian **设置 → 第三方插件** 中启用 **AI Authorship**。
+3. **BRAT**：将 `https://github.com/iBlinkQ/obsidian-ai-authorship` 添加为 beta 插件。
 
 ## 本地开发
 
