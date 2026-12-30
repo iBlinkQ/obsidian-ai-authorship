@@ -1,5 +1,7 @@
 # AI Authorship
 
+English · [简体中文](README.zh-CN.md)
+
 An Obsidian plugin that visually distinguishes AI-authored Markdown blocks from human writing using lightweight HTML comment markers (`ai-block`), keeping your notes 100% plain-text and readable in any editor.
 
 When AI assistants and automation write directly into your Obsidian vault, it quickly becomes hard to tell which paragraphs are your own thinking and which were generated. **AI Authorship** decouples authorship metadata (standard HTML comments) from visual presentation (a restrained 2px left spine + top-right source/author badge) without touching your Markdown syntax or breaking Live Preview.
