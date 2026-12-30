@@ -4,6 +4,12 @@ An Obsidian plugin that visually distinguishes AI-authored Markdown blocks from 
 
 When AI assistants and automation write directly into your Obsidian vault, it quickly becomes hard to tell which paragraphs are your own thinking and which were generated. **AI Authorship** decouples authorship metadata (standard HTML comments) from visual presentation (a restrained 2px left spine + top-right source/author badge) without touching your Markdown syntax or breaking Live Preview.
 
+![Demo showing Live Preview spines, hover claim button, revealing raw HTML comments, claiming a block as human-authored, and plain-text Source Mode](docs/demo.gif)
+
+Works out of the box on Obsidian's default theme and custom themes (including [Cairn Theme](https://github.com/iBlinkQ/cairn-theme)) in both light and dark modes:
+
+![AI Authorship rendered in Default Light, Default Dark, Cairn Light, and Cairn Dark themes](docs/themes.png)
+
 ## Quick Start for AI Agents
 
 Drop this rule snippet into your `AGENTS.md`, `CLAUDE.md`, Cursor rules, or agent system prompt (also available via **Settings → AI Authorship → Copy agent rules snippet** or the command palette):
