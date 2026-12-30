@@ -64,6 +64,11 @@ Without this plugin installed, notes remain 100% clean plain-text Markdown in Ob
   - `Claim current AI block as human`
   - `Copy agent rules snippet`
 
+## Installation
+
+1. **GitHub Releases (manual)**: Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/iBlinkQ/obsidian-ai-authorship/releases/latest) into `<your-vault>/.obsidian/plugins/ai-authorship/`, then enable **AI Authorship** in Obsidian **Settings → Community plugins**.
+2. **BRAT**: Add `https://github.com/iBlinkQ/obsidian-ai-authorship` as a beta plugin.
+
 ## Development
 
 ```bash
