@@ -12,9 +12,13 @@ English · [简体中文](README.zh-CN.md)
 
 ![AI Authorship 在默认主题浅/暗色与 Cairn 主题浅/暗色下的渲染效果](docs/themes.png)
 
+开箱即默认预置 **GPT**、**Claude**、**Antigravity** 三组 2px 双色渐变标尺——在设置页可从 **8 组渐变预设**、**16 种热门 Agent 纯色**或自定义起止双 hex 中一键切换：
+
+![AI Authorship 设置页颜色选择器：1 排 8 枚双色渐变、2 排 16 枚纯色、自定义双 hex 输入，以及右侧 GPT / Claude / Antigravity 的 2px 双色渐变标尺实时效果](docs/colors-zh.png)
+
 ## 60 秒快速上手（给 AI 智能体配置规则）
 
-当 Claude Code、Codex、Cursor、Antigravity 或定时 Bot 开始往你的 Obsidian 仓库写入内容时，只需把下面这段规则粘贴进 `AGENTS.md`、`CLAUDE.md`、Cursor 规则或智能体系统提示词即可（也可在 **设置 → AI Authorship → Copy agent rules snippet** 或命令面板中一键复制）：
+当 Claude Code、Codex、Cursor、Antigravity 或定时 Bot 开始往你的 Obsidian 仓库写入内容时，只需把下面这段规则粘贴进 `AGENTS.md`、`CLAUDE.md`、Cursor 规则或智能体系统提示词即可（也可在 **设置 → AI Authorship** 点击 **「复制规则」** 按钮或命令面板一键复制）：
 
 ```markdown
 ## AI Authorship (ai-block)
@@ -66,7 +70,9 @@ Daily summary...
 - **一键认领**：审阅并修改完 AI 内容后，悬停角标点击 `✓`，或运行 `Claim current AI block as human`，即可单步原子移除首尾注释（支持 `Cmd+Z` / `Ctrl+Z` 一键撤销）。
 - **Reading View（`MarkdownPostProcessor`）**：在阅读视图中呈现一致的左侧标尺与右上角角标，并自动隐藏仅含注释的空区块。
 - **围栏代码块与 Frontmatter 防误伤**：自动跳过 YAML Frontmatter 与围栏代码块（```` ``` ```` / `~~~`）中的示例注释。
-- **主题软耦合**：内置适配浅/暗双色的 6 色矿物墨调色板，并暴露 `--ai-block-bar-width`、`--ai-block-bar-offset`、`--ai-block-bar-color`、`--ai-block-bg`、`--ai-block-badge-*`、`--ai-block-palette-0..5` 等 CSS 变量供主题按需覆写。
+- **来源配色与 2px 双色渐变标尺**：默认预置 **GPT**（翠蓝渐变）、**Claude**（陶玫渐变）与 **Antigravity**（蓝紫渐变），无缝兼容实线 `auto` 与虚线 `assist` 模式及渐变角标圆点。支持 **8 组渐变预设**（含紫红石墨等）、**16 种热门 Agent 去重纯色**与自定义起止双 hex；面板提供明确「收起」/ `Escape` 折叠与删除规则二次确认弹窗，防止误触。
+- **界面语言跟随 Obsidian**：Obsidian 设为简体中文（`zh`）时自动显示简体中文，其他语言（含繁体中文）默认显示英文。
+- **主题软耦合**：为未配置规则的来源内置适配浅/暗双色的 6 色矿物墨调色板，并暴露 `--ai-block-bar-width`、`--ai-block-bar-offset`、`--ai-block-bar-color`、`--ai-block-bar-color-end`、`--ai-block-bg`、`--ai-block-badge-*`、`--ai-block-palette-0..5` 等 CSS 变量供主题按需覆写。
 - **精简命令集**：
   - `Toggle block markers`（全局显示/隐藏标注）
   - `Claim current AI block as human`（认领当前 AI 块为人工主导）

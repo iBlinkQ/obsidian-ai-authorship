@@ -1,7 +1,7 @@
 {
   "id": "ai-authorship",
   "name": "AI Authorship",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minAppVersion": "1.13.0",
   "description": "Visually distinguish AI-authored Markdown blocks from human writing using lightweight HTML comment markers in Live Preview and Reading View.",
   "author": "iBlinkQ",

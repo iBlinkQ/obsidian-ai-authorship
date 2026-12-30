@@ -1,5 +1,6 @@
-import type { MarkdownPostProcessorContext } from "obsidian";
-import { resolveBlockPresentation } from "./palette";
+import { getLanguage, type MarkdownPostProcessorContext } from "obsidian";
+import { getUiStrings } from "./i18n";
+import { interpolateColor, resolveBlockPresentation } from "./palette";
 import {
   findBlockForSection,
   formatBlockLabel,
@@ -102,7 +103,37 @@ export function createReadingViewPostProcessor(
     el.setAttribute("data-ai-block-pos", pos);
 
     if (presentation.customColor) {
-      el.setCssProps({ "--ai-block-bar-color": presentation.customColor });
+      const cssProps: Record<string, string> = {
+        "--ai-block-bar-color": presentation.customColor,
+      };
+      if (presentation.customColorEnd) {
+        el.setAttribute("data-ai-gradient", "true");
+        const span = Math.max(
+          1,
+          block.lastContentLine - block.firstContentLine + 1
+        );
+        const secStart = Math.max(block.firstContentLine, info.lineStart);
+        const secEnd = Math.min(block.lastContentLine, info.lineEnd);
+        const t0 = Math.max(0, (secStart - block.firstContentLine) / span);
+        const t1 = Math.min(1, (secEnd - block.firstContentLine + 1) / span);
+        cssProps["--ai-block-bar-color-end"] = presentation.customColorEnd;
+        cssProps["--ai-block-seg-start"] = interpolateColor(
+          presentation.customColor,
+          presentation.customColorEnd,
+          t0
+        );
+        cssProps["--ai-block-seg-end"] = interpolateColor(
+          presentation.customColor,
+          presentation.customColorEnd,
+          t1
+        );
+        cssProps["--ai-block-wash-color"] = interpolateColor(
+          presentation.customColor,
+          presentation.customColorEnd,
+          (t0 + t1) / 2
+        );
+      }
+      el.setCssProps(cssProps);
     }
 
     if (
@@ -115,7 +146,7 @@ export function createReadingViewPostProcessor(
 
       const badge = header.createSpan({
         cls: "ai-block-badge",
-        attr: { title: formatBlockTooltip(block) },
+        attr: { title: formatBlockTooltip(block, getUiStrings(getLanguage()).tooltip) },
       });
 
       badge.createSpan({

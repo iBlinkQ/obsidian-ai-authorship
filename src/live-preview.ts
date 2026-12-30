@@ -7,9 +7,10 @@ import {
   Text,
 } from "@codemirror/state";
 import { Decoration, DecorationSet, EditorView, WidgetType } from "@codemirror/view";
-import { editorLivePreviewField, Notice, setIcon } from "obsidian";
+import { editorLivePreviewField, getLanguage, Notice, setIcon } from "obsidian";
 import { computeClaimEdits } from "./block-actions";
-import { resolveBlockPresentation } from "./palette";
+import { getUiStrings } from "./i18n";
+import { interpolateColor, resolveBlockPresentation } from "./palette";
 import {
   formatBlockLabel,
   formatBlockTooltip,
@@ -81,6 +82,7 @@ class AiBlockHeaderWidget extends WidgetType {
     private readonly tooltip: string,
     private readonly paletteIndex: number,
     private readonly customColor: string | null,
+    private readonly customColorEnd: string | null,
     private readonly mode: string,
     private readonly openLineFrom: number,
     private readonly onClaimByOpenLine: (view: EditorView, openLineIndex: number) => void
@@ -94,29 +96,40 @@ class AiBlockHeaderWidget extends WidgetType {
       this.tooltip === other.tooltip &&
       this.paletteIndex === other.paletteIndex &&
       this.customColor === other.customColor &&
+      this.customColorEnd === other.customColorEnd &&
       this.mode === other.mode &&
       this.openLineFrom === other.openLineFrom
     );
   }
 
   toDOM(view: EditorView): HTMLElement {
+    const isGradient = Boolean(this.customColor && this.customColorEnd);
     const wrapper = createSpan({
       cls: "ai-block-header ai-block-header-cm",
       attr: {
         "data-ai-palette": String(this.paletteIndex),
         "data-ai-mode": this.mode,
+        ...(isGradient ? { "data-ai-gradient": "true" } : {}),
       },
     });
     if (this.customColor) {
-      wrapper.setCssProps({ "--ai-block-bar-color": this.customColor });
+      const cssProps: Record<string, string> = {
+        "--ai-block-bar-color": this.customColor,
+      };
+      if (this.customColorEnd) {
+        cssProps["--ai-block-bar-color-end"] = this.customColorEnd;
+      }
+      wrapper.setCssProps(cssProps);
     }
+
+    const { badge: badgeStrings } = getUiStrings(getLanguage());
 
     const claimBtn = wrapper.createEl("button", {
       cls: "ai-block-claim-btn",
       attr: {
         type: "button",
-        title: "Claim as human-authored (remove markers)",
-        "aria-label": "Claim as human-authored",
+        title: badgeStrings.claimTitle,
+        "aria-label": badgeStrings.claimAriaLabel,
       },
     });
     setIcon(claimBtn, "check");
@@ -130,7 +143,7 @@ class AiBlockHeaderWidget extends WidgetType {
 
     const badge = wrapper.createSpan({
       cls: "ai-block-badge",
-      attr: { title: `${this.tooltip} (click to edit marker)` },
+      attr: { title: badgeStrings.editMarkerTooltip(this.tooltip) },
     });
 
     badge.createSpan({
@@ -165,12 +178,15 @@ class AiBlockHeaderWidget extends WidgetType {
 interface LineBlockEntry {
   block: AiBlock;
   presentation: BlockPresentation;
+  revealed: boolean;
 }
 
 function buildLineAttributes(
   block: AiBlock,
   presentation: BlockPresentation,
-  pos: string
+  pos: string,
+  lineIdx: number,
+  revealed: boolean
 ): Record<string, string> {
   const attrs: Record<string, string> = {
     "data-ai-source": block.source,
@@ -181,8 +197,42 @@ function buildLineAttributes(
   if (block.author) {
     attrs["data-ai-author"] = block.author;
   }
+  const styleParts: string[] = [];
   if (presentation.customColor) {
-    attrs.style = `--ai-block-bar-color: ${presentation.customColor};`;
+    styleParts.push(`--ai-block-bar-color: ${presentation.customColor};`);
+  }
+  if (presentation.customColor && presentation.customColorEnd) {
+    attrs["data-ai-gradient"] = "true";
+    const totalSteps = revealed
+      ? Math.max(1, block.closeLine - block.openLine + 1)
+      : Math.max(1, block.contentEndLine - block.openLine + 1);
+    const step = Math.max(0, Math.min(totalSteps - 1, lineIdx - block.openLine));
+    const t0 = step / totalSteps;
+    const t1 = (step + 1) / totalSteps;
+    const segStart = interpolateColor(
+      presentation.customColor,
+      presentation.customColorEnd,
+      t0
+    );
+    const segEnd = interpolateColor(
+      presentation.customColor,
+      presentation.customColorEnd,
+      t1
+    );
+    const washColor = interpolateColor(
+      presentation.customColor,
+      presentation.customColorEnd,
+      (t0 + t1) / 2
+    );
+    styleParts.push(
+      `--ai-block-bar-color-end: ${presentation.customColorEnd};`,
+      `--ai-block-seg-start: ${segStart};`,
+      `--ai-block-seg-end: ${segEnd};`,
+      `--ai-block-wash-color: ${washColor};`
+    );
+  }
+  if (styleParts.length > 0) {
+    attrs.style = styleParts.join(" ");
   }
   return attrs;
 }
@@ -237,7 +287,7 @@ function buildDecorations(
     for (let ln = block.contentStartLine; ln <= block.contentEndLine; ln++) {
       const existing = contentLineMap.get(ln);
       if (!existing || block.depth >= existing.block.depth) {
-        contentLineMap.set(ln, entry);
+        contentLineMap.set(ln, { block, presentation, revealed });
       }
     }
   }
@@ -254,18 +304,18 @@ function buildDecorations(
       decorations.push(
         Decoration.line({
           class: `ai-block-line ai-block-marker-revealed ai-block-marker-open${bgClass}${nestedClass}`,
-          attributes: buildLineAttributes(block, presentation, pos),
+          attributes: buildLineAttributes(block, presentation, pos, lineIdx, revealed),
         }).range(cmLine.from)
       );
     } else {
       decorations.push(
         Decoration.line({
           class: `ai-block-line ai-block-header-line${bgClass}${nestedClass}`,
-          attributes: buildLineAttributes(block, presentation, pos),
+          attributes: buildLineAttributes(block, presentation, pos, lineIdx, revealed),
         }).range(cmLine.from)
       );
       const label = formatBlockLabel(block, settings.showDateInBadge);
-      const tooltip = formatBlockTooltip(block);
+      const tooltip = formatBlockTooltip(block, getUiStrings(getLanguage()).tooltip);
       decorations.push(
         Decoration.replace({
           widget: new AiBlockHeaderWidget(
@@ -273,6 +323,7 @@ function buildDecorations(
             tooltip,
             presentation.paletteIndex,
             presentation.customColor,
+            presentation.customColorEnd,
             block.mode ?? "auto",
             cmLine.from,
             onClaimByOpenLine
@@ -290,7 +341,7 @@ function buildDecorations(
       decorations.push(
         Decoration.line({
           class: `ai-block-line ai-block-marker-revealed ai-block-marker-close${bgClass}${nestedClass}`,
-          attributes: buildLineAttributes(block, presentation, "end"),
+          attributes: buildLineAttributes(block, presentation, "end", lineIdx, revealed),
         }).range(cmLine.from)
       );
     } else if (cmLine.from > 0) {
@@ -300,7 +351,7 @@ function buildDecorations(
     }
   }
 
-  for (const [lineIdx, { block, presentation }] of contentLineMap) {
+  for (const [lineIdx, { block, presentation, revealed }] of contentLineMap) {
     if (openLineEntries.has(lineIdx) || closeLineEntries.has(lineIdx)) {
       continue;
     }
@@ -314,7 +365,7 @@ function buildDecorations(
     decorations.push(
       Decoration.line({
         class: `ai-block-line ai-block-content-line ai-block-pos-${pos}${bgClass}${nestedClass}`,
-        attributes: buildLineAttributes(block, presentation, pos),
+        attributes: buildLineAttributes(block, presentation, pos, lineIdx, revealed),
       }).range(cmLine.from)
     );
   }
@@ -344,7 +395,7 @@ export function createLivePreviewExtension(
     if (!block) return;
 
     if (claimBlockInEditorView(view, block)) {
-      new Notice("Block claimed as human-authored.");
+      new Notice(getUiStrings(getLanguage()).notices.claimedBlock);
     }
   };
 

@@ -1,6 +1,7 @@
 import type { EditorView } from "@codemirror/view";
-import { Editor, MarkdownView, Notice, Plugin } from "obsidian";
+import { Editor, getLanguage, MarkdownView, Notice, Plugin } from "obsidian";
 import { findBlockAtLine } from "./block-actions";
+import { getUiStrings } from "./i18n";
 import {
   claimBlockInEditorView,
   createLivePreviewExtension,
@@ -10,7 +11,11 @@ import { parseAiBlocks } from "./parser";
 import { createReadingViewPostProcessor } from "./reading-view";
 import { AiAuthorshipSettingTab } from "./settings";
 import { AGENT_RULES_SNIPPET } from "./snippets";
-import { AiAuthorshipSettings, DEFAULT_SETTINGS } from "./types";
+import {
+  AiAuthorshipSettings,
+  DEFAULT_SETTINGS,
+  resolveLoadedSettings,
+} from "./types";
 
 interface EditorWithCm {
   cm?: EditorView;
@@ -31,9 +36,11 @@ export default class AiAuthorshipPlugin extends Plugin {
 
     this.addSettingTab(new AiAuthorshipSettingTab(this.app, this));
 
+    const { commands } = getUiStrings(getLanguage());
+
     this.addCommand({
       id: "toggle-markers",
-      name: "Toggle block markers",
+      name: commands.toggleMarkers,
       callback: async () => {
         this.settings.enabled = !this.settings.enabled;
         await this.saveSettings();
@@ -42,7 +49,7 @@ export default class AiAuthorshipPlugin extends Plugin {
 
     this.addCommand({
       id: "claim-block",
-      name: "Claim current AI block as human",
+      name: commands.claimBlock,
       editorCheckCallback: (checking: boolean, editor: Editor) => {
         const cursorLine = editor.getCursor().line;
         const { blocks } = parseAiBlocks(editor.getValue());
@@ -52,7 +59,7 @@ export default class AiAuthorshipPlugin extends Plugin {
 
         const cm = (editor as unknown as EditorWithCm).cm;
         if (cm && claimBlockInEditorView(cm, block)) {
-          new Notice("Block claimed as human-authored.");
+          new Notice(getUiStrings(getLanguage()).notices.claimedBlock);
         }
         return true;
       },
@@ -60,13 +67,14 @@ export default class AiAuthorshipPlugin extends Plugin {
 
     this.addCommand({
       id: "copy-agent-rules",
-      name: "Copy agent rules snippet",
+      name: commands.copyAgentRules,
       callback: async () => {
+        const { notices } = getUiStrings(getLanguage());
         try {
           await navigator.clipboard.writeText(AGENT_RULES_SNIPPET);
-          new Notice("Copied agent rules snippet to clipboard.");
+          new Notice(notices.copiedAgentRules);
         } catch {
-          new Notice("Could not access clipboard.");
+          new Notice(notices.clipboardUnavailableCommand);
         }
       },
     });
@@ -74,17 +82,11 @@ export default class AiAuthorshipPlugin extends Plugin {
 
   async loadSettings(): Promise<void> {
     const saved = (await this.loadData()) as Partial<AiAuthorshipSettings> | null;
-    this.settings = {
-      ...DEFAULT_SETTINGS,
-      ...(saved ?? {}),
-      rules: Array.isArray(saved?.rules)
-        ? saved.rules.map((r) => ({
-            match: typeof r?.match === "string" ? r.match : "",
-            color: typeof r?.color === "string" ? r.color : "",
-            visible: typeof r?.visible === "boolean" ? r.visible : true,
-          }))
-        : [],
-    };
+    const { settings, shouldPersist } = resolveLoadedSettings(saved);
+    this.settings = settings;
+    if (shouldPersist) {
+      await this.saveData(this.settings);
+    }
   }
 
   async saveSettings(): Promise<void> {

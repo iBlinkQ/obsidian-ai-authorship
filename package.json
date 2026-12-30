@@ -1,6 +1,6 @@
 {
   "name": "ai-authorship",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Visually distinguish AI-authored Markdown blocks from human writing using lightweight HTML comment markers.",
   "private": true,
   "main": "main.js",

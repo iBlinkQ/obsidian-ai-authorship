@@ -211,14 +211,33 @@ export function formatBlockLabel(
   return base;
 }
 
+/** Labels used when rendering an `ai-block` hover tooltip. */
+export interface TooltipLabels {
+  source: string;
+  author: string;
+  mode: string;
+  date: string;
+  separator?: string;
+}
+
+const DEFAULT_TOOLTIP_LABELS: TooltipLabels = {
+  source: "Source",
+  author: "Author",
+  mode: "Mode",
+  date: "Date",
+  separator: ": ",
+};
+
 /** Formats a concise hover tooltip describing block authorship metadata. */
 export function formatBlockTooltip(
-  block: Pick<AiBlock, "source" | "author" | "mode" | "date">
+  block: Pick<AiBlock, "source" | "author" | "mode" | "date">,
+  labels: TooltipLabels = DEFAULT_TOOLTIP_LABELS
 ): string {
-  const parts = [`Source: ${block.source}`];
-  if (block.author) parts.push(`Author: ${block.author}`);
-  if (block.mode) parts.push(`Mode: ${block.mode}`);
-  if (block.date) parts.push(`Date: ${block.date}`);
+  const sep = labels.separator ?? ": ";
+  const parts = [`${labels.source}${sep}${block.source}`];
+  if (block.author) parts.push(`${labels.author}${sep}${block.author}`);
+  if (block.mode) parts.push(`${labels.mode}${sep}${block.mode}`);
+  if (block.date) parts.push(`${labels.date}${sep}${block.date}`);
   return parts.join(" · ");
 }
 

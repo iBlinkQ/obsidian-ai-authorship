@@ -14,9 +14,13 @@ Works out of the box on Obsidian's default theme and custom themes (including [C
 
 ![AI Authorship rendered in Default Light, Default Dark, Cairn Light, and Cairn Dark themes](docs/themes.png)
 
+Out of the box, **GPT**, **Claude**, and **Antigravity** ship with distinct 2px dual-color gradient spines — customize any source or author with 8 gradient presets, 16 solid Agent-inspired colors, or custom dual-hex pairs:
+
+![AI Authorship settings color picker showing 8 dual-color gradients, 16 solid presets, custom dual-hex inputs, and Live Preview 2px gradient spines for GPT, Claude, and Antigravity](docs/colors.png)
+
 ## Quick Start for AI Agents
 
-Drop this rule snippet into your `AGENTS.md`, `CLAUDE.md`, Cursor rules, or agent system prompt (also available via **Settings → AI Authorship → Copy agent rules snippet** or the command palette):
+Drop this rule snippet into your `AGENTS.md`, `CLAUDE.md`, Cursor rules, or agent system prompt (also available via the **Copy rules** button in **Settings → AI Authorship** or the command palette):
 
 ```markdown
 ## AI Authorship (ai-block)
@@ -68,7 +72,9 @@ Without this plugin installed, notes remain 100% clean plain-text Markdown in Ob
 - **One-click claiming**: After reviewing and editing an AI block into your own thinking, hover the Live Preview badge and click `✓`, or run `Claim current AI block as human`, to strip both markers atomically (single-step Undo).
 - **Reading View (`MarkdownPostProcessor`)**: Mirrors the Live Preview left spine and badge across single- and multi-section blocks while hiding marker-only comment sections.
 - **Code-fence & frontmatter safe**: Ignores example `<!-- ai-block -->` markers inside fenced code blocks (```` ``` ```` / `~~~`) and YAML frontmatter.
-- **Theme soft-coupling**: Ships with a restrained 6-color light/dark mineral-ink palette harmonized for Obsidian's default theme and custom themes (including [Cairn Theme](https://github.com/iBlinkQ/cairn-theme)), exposing CSS variables (`--ai-block-bar-width`, `--ai-block-bar-offset`, `--ai-block-bar-color`, `--ai-block-bg`, `--ai-block-badge-*`, `--ai-block-palette-0..5`) for optional theme overrides.
+- **Source colors & 2px dual-color gradients**: Pre-configured rules for **GPT** (emerald → blue), **Claude** (coral → berry), and **Antigravity** (blue → violet) apply seamless 2px dual-color gradient spines (compatible with both solid `auto` and dashed `assist` modes) and matching gradient badge dots. Pick from **8 curated gradient presets**, **16 deduplicated Agent-inspired solid colors**, or custom start/end hex values — with explicit **Collapse** / `Escape` controls and a confirmation modal before deleting a rule.
+- **Follows Obsidian UI language**: Automatically displays Simplified Chinese when Obsidian's language is set to Simplified Chinese (`zh`), and English for all other languages.
+- **Theme soft-coupling**: Ships with a restrained 6-color light/dark mineral-ink palette for unconfigured sources, harmonized for Obsidian's default theme and custom themes (including [Cairn Theme](https://github.com/iBlinkQ/cairn-theme)), exposing CSS variables (`--ai-block-bar-width`, `--ai-block-bar-offset`, `--ai-block-bar-color`, `--ai-block-bar-color-end`, `--ai-block-bg`, `--ai-block-badge-*`, `--ai-block-palette-0..5`) for optional theme overrides.
 - **Commands**:
   - `Toggle block markers`
   - `Claim current AI block as human`
